@@ -4,21 +4,20 @@ dev: Noel Moreno Lemus
 repo: synth
 branch: -
 fecha: 2026-12-17T060250Z
-sesion: aec14aaa-36cf-4522-ae21-d6ad72bab3e8
+sesion: f5c2830f-a86d-4bc1-b05f-d669939720f4
 motivo_cierre: other
 ---
 
 ## Decisiones
-- En `company-eda-kit`, las etapas del workflow, la aprobación humana y los filtros aprobados se hacen cumplir en el motor Python. Las instrucciones de skills no bastan, porque el LLM o una llamada directa al CLI pueden saltárselas.
-- Cada conteo mostrado lleva referencia de evidencia y fingerprint SHA-256, y se recalcula de forma independiente con DuckDB, para poder probar cada cifra.
-- La interfaz principal es conversacional y el CLI es infraestructura de ejecución. Los ejemplos de uso deben incluir prompts para harnesses (Claude Code, Codex, Copilot).
-- Las comparaciones de tasas son descriptivas por defecto. Se retiene la significancia si la independencia no está confirmada, los grupos son pequeños o hay claves repetidas.
-- Las diferencias crudas y las ajustadas por confusores se calculan sobre las mismas filas comparables.
-- Las hipótesis se priorizan con reglas visibles: inversión de signo, tamaño del cambio y cobertura.
-- Una corrida asistida que omite problemas críticos o reproduce menos cifras se marca para revisión de calidad, aunque sea más rápida.
+- En el EDA de Olist, una entrega es "tarde" solo si llega en un día calendario posterior al prometido: 6.534 tardías (6,7731%). Comparar timestamps daría 7.826, porque contaría como tardías 1.292 entregas hechas el mismo día prometido.
+- La métrica de retraso usa solo órdenes entregadas con fecha real y fecha prometida: 96.470 de 96.478.
+- Items, payments y reviews se agregan por orden antes del join, porque el join directo infla 99.441 órdenes a 119.143 filas.
+- Company EDA Kit 0.8.16 se instaló verificando `SHA256SUMS`, con `--require-hashes` para `requirements.txt` y `--no-deps` para el wheel, por seguridad de la cadena de suministro.
+- El pipeline se detuvo tras los diagnósticos para pedir aprobación humana explícita antes de la fase de investigación.
 
 ## Aprendizajes
-- Una cobertura total alta puede ocultar observaciones faltantes en un solo grupo. Hay que verificar la cobertura por grupo.
-- Estado conocido: v0.2.0–v0.6.0 implementadas y empaquetadas con demos sintéticas. v0.7.0 pasó 37 tests de la suite y un test de intervalos sobre el paquete instalado, pero el transcript se corta antes del reporte final.
-- Sin verificar: uso en vivo en otros harnesses, pilotos con datos reales y ahorro de tiempo frente a EDA manual.
-- Pendiente: autorización por políticas para corridas autónomas, escalabilidad (hoy se materializa en memoria) y validación de privacidad por dominio.
+- El flag `CRITICAL temporal_data_leakage` del motor es probablemente un falso positivo, porque la entrega ocurre naturalmente después de la compra. Queda abierto si la regla genérica debe excluir este caso.
+- El P90 del desfase frente a la promesa es -2 días sobre todas las entregas elegibles y 22 días solo sobre las tardías. Indicar siempre la población al citarlo.
+- Hay anomalías sin explicar: 166 órdenes con entrega al carrier antes de la compra y 23 con entrega al cliente antes de la entrega al carrier.
+- El run está en `eda_runs/20261215_eda`. El registro se corta durante la reconciliación monetaria y no constan hipótesis controladas por confusores ni recomendaciones.
+- Procedencia: estos datos provienen de un resumen previo de la sesión incluido en stdin. No los verifiqué contra los archivos del run.
