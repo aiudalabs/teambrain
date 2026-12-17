@@ -1,0 +1,28 @@
+---
+tipo: session-digest
+dev: Noel Moreno Lemus
+repo: synth
+branch: -
+fecha: 2026-12-17T060158Z
+sesion: eae502b8-665b-4be8-97b9-9165d0353551
+motivo_cierre: other
+---
+
+## Decisiones
+- Company EDA Kit (plugin para Claude Code y Codex) mantiene la aprobación humana de `AGENTS.md` para investigaciones con datos reales. Las pruebas autónomas de punta a punta usan solo datos sintéticos.
+- El dominio Olist se infiere de la estructura de las tablas, no del nombre de carpeta ni de pistas en el prompt, para que baste "Haz un EDA" (v0.8.17). Tablas desconocidas reciben análisis genérico. Si faltan archivos requeridos de Olist, el motor se detiene y lo explica.
+- Toda cifra reportada sale del motor determinista, con referencias verificables.
+- Una columna binaria permite proponer una tasa, pero no llamarla KPI de negocio (p. ej. churn) sin contexto de negocio.
+- La capacidad del producto se sigue en `docs/eda-capabilities.md`, con IDs de actividad permanentes y baseline v0.7.2.
+
+## Bugs resueltos
+- Regresión en la suite completa → el dominio se contaba dos veces si se pasaba explícitamente → corregido. No se confirmó que la suite completa terminara después del fix.
+- Codex verificaba la corrida pero reportaba cifras como no disponibles → la respuesta verificada no traía los agregados → se añadieron agregados y sus referencias a esa respuesta.
+
+## Aprendizajes
+- Un prompt de prueba que dicta todo el plan de análisis no valida la autonomía del producto. Hay que probar con una petición mínima.
+- v0.8.17 se verificó en Claude con sintéticos en dos mensajes (petición y aprobación). Con Olist real se detuvo en el gate de revisión, como se esperaba.
+- El resumen en chat puede omitir hipótesis del reporte (citó 4 de 6).
+- Claude Code y Codex aún requieren reintentos guiados. La validación en GitHub Copilot está bloqueada por una política de acceso.
+- No están demostrados el ahorro de tiempo frente a un analista humano ni la gobernanza para autonomía sin aprobación. La madurez de ~60% es autoestimada.
+- La limpieza de las carpetas `artifacts*` en la raíz solo se había iniciado.
