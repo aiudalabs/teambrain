@@ -4,21 +4,25 @@ dev: Noel Moreno Lemus
 repo: synth
 branch: -
 fecha: 2026-12-17T060243Z
-sesion: 2fdd5332-559b-45b5-a327-1238cee70a12
+sesion: 5a6f8069-ccb1-456b-a467-9e16b9cf1cd1
 motivo_cierre: other
 ---
 
 ## Decisiones
-- En `company-eda-kit`, etapas del workflow, aprobación humana y filtros aprobados se hacen cumplir en el motor Python. Las instrucciones de skills no bastan: el LLM o llamadas directas al CLI pueden saltárselas.
-- Los conteos mostrados llevan referencia de evidencia y fingerprint SHA-256, y se recalculan de forma independiente con DuckDB, para poder probar cada cifra.
-- La interfaz principal es conversacional y el CLI es infraestructura de ejecución. Los ejemplos de uso deben incluir prompts para harnesses (Claude Code, Codex, Copilot).
-- Comparaciones de tasas son descriptivas por defecto. Se retiene la significancia si la independencia no está confirmada, los grupos son pequeños o hay claves repetidas.
-- Diferencias crudas y ajustadas por confusores se calculan sobre las mismas filas comparables.
-- Hipótesis se priorizan con reglas visibles (inversión de signo, tamaño del cambio, cobertura).
-- Una corrida asistida se marca para revisión de calidad, aunque sea más rápida, si omite problemas críticos o reproduce menos cifras.
+- Universal EDA Skills v0.3.0 se migró a SciSeal (repo privado `nmlemus/sciseal`, rama `chore/sciseal-foundation`).
+- Los identificadores serializados quedan congelados y los bundles firmados no se tocan. El replay de bundles viejos falla por diseño si cambió el código, porque `code_inventory()` hashea los fuentes del paquete.
+- v0.2.0 se importó como commit huérfano con tag, porque 15 de los 25 bundles históricos se produjeron con esa versión.
+- Los golden tests están fijados a un entorno de referencia (Python 3.12, pandas 3.1.2, numpy 2.5.5, scipy 1.18.1). Con `SCISEAL_REFERENCE_ENV=1`, un skip pasa a ser fallo.
+- Python 3.10 sigue en CI, con el pin vulnerable de pillow 12.3.0 excluido del audit. Pendiente que el usuario decida si quita 3.10 o acepta el riesgo.
+- Bajo la Scientific Definition of Done de 12 puntos, ningún método califica como `supported` (19 `implemented_tested`, 11 `experimental`, 13 `planned`).
+- El usuario pausó M1 y repriorizó: primero EDA Agent Skills portables, deterministas y bottom-up, sin claves ni servicios remotos en el flujo por defecto. Firma, replay, MCP, registries y orquestación propia quedan diferidos.
+
+## Bugs resueltos
+- Ninguno confirmado en la parte visible de la sesión.
+- Siguen abiertos 4 hallazgos de severidad alta de la revisión de Codex. Entre ellos: una correlación de Pearson igual a 1 se calcula como ~0.632 y aun así se marca `validated`.
 
 ## Aprendizajes
-- Una cobertura total alta puede ocultar observaciones faltantes en un solo grupo: hay que verificar cobertura por grupo.
-- Estado conocido: v0.2.0–v0.6.0 implementadas y empaquetadas con demos sintéticas. v0.7.0 pasó 37 tests de la suite más un test de intervalos sobre el paquete instalado, pero el transcript se corta antes del reporte final.
-- Sin verificar: uso en vivo en otros harnesses, pilotos con datos reales y ahorro de tiempo frente a EDA manual.
-- Pendiente: autorización por políticas para corridas autónomas, escalabilidad (materialización en memoria) y validación de privacidad por dominio.
+- La comparación de v0.3.0 contra la versión migrada (851 archivos) no mostró diferencias inesperadas. Eso no valida la corrección científica.
+- `fg-data-profiling` requiere `pandas<3.0` (choca con el lockfile en pandas 3) y envía telemetría por defecto salvo que se defina `YDATA_PROFILING_NO_ANALYTICS`.
+- Los skills aún no son independientes: varios con el mismo output sobrescriben `eda.json`, `hypothesis-generation` y `eda-review` no producen nada por sí solos, y los skills relacionales y el orquestador exigen clave de firma.
+- CI estaba verde en `c6e4bfe`. No consta el resultado de CI del commit posterior de docs `510a6f7`.
